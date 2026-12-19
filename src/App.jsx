@@ -7,18 +7,20 @@ import Compare from './components/home/Compare.jsx';
 import Journal from './components/home/Journal.jsx';
 import { JoinBand, JoinModal } from './components/home/Join.jsx';
 import { useToast } from './components/ui/Toast.jsx';
+import AuthModal from './components/auth/AuthModal.jsx';
+import useComingSoon from './hooks/useComingSoon.js';
 
 export default function App() {
   const { push } = useToast();
   const [joinOpen, setJoinOpen] = useState(false);
   const openJoin = useCallback(() => setJoinOpen(true), []);
   const closeJoin = useCallback(() => setJoinOpen(false), []);
-  const soon = useCallback((label) => push(`${label} is still in development.`), [push]);
+  const soon = useComingSoon();
 
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Header onSoon={soon} onJoin={openJoin} />
+      <Header onSoon={soon} />
       <main id="main">
         <Hero onJoin={openJoin} />
         <Explore onSoon={soon} />
@@ -27,6 +29,7 @@ export default function App() {
         <JoinBand onJoin={openJoin} />
       </main>
       <Footer onSoon={soon} />
+      <AuthModal />
       <JoinModal
         open={joinOpen}
         onClose={closeJoin}

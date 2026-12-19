@@ -1,0 +1,24 @@
+/* ---------- Toasts: stacked, newest at the bottom ---------- */
+.toast-region { position: fixed; z-index: 150; left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column; gap: var(--s-2); width: min(100% - 2rem, 25rem); pointer-events: none; }
+.toast {
+  --accent: var(--c-ink-soft);
+  position: relative; overflow: hidden; pointer-events: auto; display: flex; align-items: flex-start; gap: var(--s-3);
+  padding: 0.85rem 0.9rem 0.95rem 1rem; border-radius: var(--r-md); background: var(--c-surface); color: var(--c-ink);
+  border: 1px solid var(--c-line); box-shadow: var(--sh-2), 0 0 0 1px rgba(255, 255, 255, 0.6) inset; font-size: var(--fs-sm); line-height: 1.4;
+  transform-origin: bottom center;
+}
+.toast::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); }
+.toast--success { --accent: var(--c-green-mid); }
+.toast--error { --accent: #B03A3A; }
+.toast--info, .toast--default { --accent: #2F5D8A; }
+.toast__icon { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; color: var(--accent); }
+.toast__icon-ring { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: none; }
+.toast__text { display: grid; gap: 0.1rem; flex: 1; min-width: 0; }
+.toast__text strong { font-weight: 700; }
+.toast__text span { color: var(--c-ink-soft); }
+.toast__text strong + span { font-size: var(--fs-xs); }
+.toast:not(:has(strong)) .toast__text span { color: var(--c-ink); font-weight: 560; }
+.toast__close { border: 0; background: transparent; color: var(--c-ink-soft); font-size: 1.25rem; line-height: 1; padding: 0 0.25rem; border-radius: var(--r-sm); }
+.toast__close:hover { color: var(--c-ink); background: var(--c-grey); }
+.toast__bar { position: absolute; left: 4px; right: 0; bottom: 0; height: 2px; background: var(--accent); opacity: 0.35; transform-origin: left; animation: toast-bar linear forwards; }
+@keyframes toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }

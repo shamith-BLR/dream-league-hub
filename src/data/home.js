@@ -1,14 +1,5 @@
 // All homepage copy and sample data lives here so it is easy to edit or replace with a CMS/API later.
 
-export const NAV = [
-  { label: 'Players', href: '/players', title: 'Player Database' },
-  { label: 'Compare', href: '/compare', title: 'Player Comparison' },
-  { label: 'Tactics', href: '/tactics', title: 'Tactics Lab' },
-  { label: 'Career', href: '/career', title: 'Career Guide' },
-  { label: 'Academy', href: '/academy', title: 'Gameplay Academy' },
-  { label: 'Community', href: '/community', title: 'Community Hub' },
-];
-
 // Players are index-matched across formations so each dot glides to its new role.
 export const FORMATIONS = {
   '4-3-3': {

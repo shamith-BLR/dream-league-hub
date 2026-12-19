@@ -1,19 +1,19 @@
 import { BrandMark } from './Header.jsx';
-import { NAV } from '../../data/home.js';
+import { ROUTES } from '../../config/routes.js';
 
 export default function Footer({ onSoon }) {
   return (
     <footer className="site-footer">
       <div className="container footer__grid">
         <div className="footer__brand">
-          <a className="brand" href="#" aria-label="Dream League Hub home"><BrandMark />Dream League Hub</a>
+          <a className="brand" href="/" aria-label="Dream League Hub home" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><BrandMark /><span>Dream League Hub</span></a>
           <p>Your Ultimate Dream League Soccer Knowledge &amp; Community Platform.</p>
         </div>
         <nav aria-label="Footer">
           <ul className="footer__links">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} onClick={(e) => { e.preventDefault(); onSoon(item.title); }}>{item.title}</a>
+            {ROUTES.map((item) => (
+              <li key={item.id}>
+                <a href={item.path} onClick={(e) => { e.preventDefault(); if (item.status === 'soon') onSoon(item.title); else window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{item.title}</a>
               </li>
             ))}
           </ul>

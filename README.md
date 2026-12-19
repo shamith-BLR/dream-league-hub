@@ -2,7 +2,7 @@
 
 Independent knowledge and community platform for Dream League Soccer fans.
 
-**Current stage: homepage and design system only.** The Player Database, Player Comparison, Tactics Lab, Career Guide, Gameplay Academy and Community Hub pages are not built yet. Their links show a "still in development" toast.
+**Current stage: homepage, design system, navigation and account interface.** The Player Database, Player Comparison, Tactics Lab, Career Guide, Gameplay Academy and Community Hub pages (and the account pages) are not built yet. Their links show a "Coming soon" notice.
 
 ## Run it
 
@@ -16,6 +16,20 @@ npm run dev      # http://localhost:5173
 npm run build    # rebuilds dist/ and the standalone index.html
 npm run preview  # serve the production build locally
 ```
+
+## Navigation and routes
+
+All destinations live in `src/config/routes.js` (`ROUTES`, `ACCOUNT_ROUTES`). Each has a `path` and a `status`: `live` or `soon`. Links to `soon` routes show a Coming soon toast instead of navigating. To launch a page, build it and flip its status to `live`. The full horizontal nav shows from 1280px; below that it becomes a hamburger menu (`NAV_BREAKPOINT`, keep it in sync with `styles/nav.css`).
+
+## Authentication
+
+There was no backend or auth when this stage started, so the interface is complete but **no accounts exist yet and none are ever simulated**. Until a service is connected, the login and sign-up dialogs say so, and submitting returns an honest error.
+
+- `src/services/auth/` is the only code that talks to an account service. The UI uses it through `AuthContext`.
+- To connect one, copy `.env.example` to `.env`, set `VITE_AUTH_API_URL`, and rebuild. The HTTP adapter (`httpProvider.js`) documents the REST contract at the top of the file: cookie sessions (`HttpOnly`, `Secure`, `SameSite`), no tokens or passwords stored in the browser, CSRF protection on the server.
+- Using Firebase, Supabase or similar instead? Write a provider with the same five methods (`getSession`, `login`, `register`, `logout`, `requestPasswordReset`) and return it from `services/auth/index.js`.
+- Cookie sessions need the site served over http(s), not opened from disk. `file://` is fine for viewing the interface only.
+- Signed-in UI preview: on `npm run dev`, open `/dev.html?previewUser` to see the avatar menu. It is labelled as a preview, is not a session, and is removed from production builds.
 
 ## Troubleshooting
 
@@ -32,8 +46,13 @@ React 18, Vite, Framer Motion (reduced motion respected through `MotionConfig`),
 src/
   styles/      tokens.css (colour, type, spacing, radius, shadow, motion), base.css, components.css, home.css
   components/
-    ui/        Button, Modal, Toast (provider + useToast), motion.jsx (easing, spring, Reveal)
-    layout/    Header (with mobile menu), Footer
+    ui/        Button, Modal, Toast (stacked, provider + useToast), Field, Avatar, Spinner, motion.jsx
+    auth/      AuthModal, LoginForm, SignupForm, ForgotForm, AvatarPicker, useAuthForm
+    layout/    Header (desktop nav + mobile menu), UserMenu (avatar dropdown), Footer
+  config/      routes.js, env.js
+  services/auth/  provider interface, HTTP adapter, validation
+  context/     AuthContext
+  hooks/       useDismiss (click-outside + Escape), useComingSoon
     home/      Hero, Explore, Compare, Journal, Join
   data/home.js Homepage copy and sample data
 ```
@@ -41,5 +60,6 @@ src/
 ## Notes
 
 - Comparison numbers and article headlines are sample content.
+- The "Join the community" waitlist form is front-end only: it stores nothing yet.
 - The join form is front-end only. Connect `onDone` in `src/components/home/Join.jsx` to your mailing list or API.
 - Dream League Hub is an independent fan project, not affiliated with First Touch Games.

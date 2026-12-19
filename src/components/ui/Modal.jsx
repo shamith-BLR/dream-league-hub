@@ -1,21 +1,26 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ease } from './motion.jsx';
+import { lockScroll } from '../../utils/scrollLock.js';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
-export default function Modal({ open, onClose, title, children }) {
+export default function Modal({ open, onClose, title, size = 'md', children }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(onClose);
   const titleId = useId();
   closeRef.current = onClose;
+  const openerRef = useRef(null);
+
+  // Remember what had focus BEFORE anything inside the dialog (e.g. an autofocused field) steals it.
+  useLayoutEffect(() => { if (open) openerRef.current = document.activeElement; }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
-    const previous = document.activeElement;
+    const previous = openerRef.current;
     const dialog = dialogRef.current;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     (dialog.querySelector('input,select,textarea') || dialog).focus();
 
     const onKey = (e) => {
@@ -32,8 +37,8 @@ export default function Modal({ open, onClose, title, children }) {
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      previous?.focus?.();
+      unlock();
+      if (previous?.isConnected) previous.focus?.();
     };
   }, [open]);
 
@@ -49,7 +54,7 @@ export default function Modal({ open, onClose, title, children }) {
         >
           <motion.div
             ref={dialogRef}
-            className="modal"
+            className={`modal modal--${size}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
