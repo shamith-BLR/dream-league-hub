@@ -1,0 +1,30 @@
+/* ---------- Opening intro ---------- */
+.intro { position: fixed; inset: 0; z-index: 300; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.intro__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro__stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.intro__ball {
+  display: block; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; pointer-events: auto;
+  -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 14px 22px rgba(5, 15, 10, 0.45));
+  transition: transform var(--t-med) var(--ease);
+}
+.intro__ball:hover { transform: scale(1.04); }
+.intro__ball:active { transform: scale(0.97); }
+.intro__ball:focus-visible { outline: 3px solid #DCE9DF; outline-offset: 8px; }
+.intro__brand {
+  position: absolute; top: clamp(1.5rem, 6vh, 3rem); left: 0; right: 0; text-align: center; color: #DCE9DF;
+  font-family: var(--f-display); font-weight: 800; font-stretch: 75%; font-size: clamp(1.1rem, 2.6vw, 1.5rem); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.intro__hint { position: absolute; left: 0; right: 0; text-align: center; color: #DCE9DF; font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; pointer-events: none; }
+.intro__hint { animation: intro-pulse 2s ease-in-out infinite; }
+@keyframes intro-pulse { 50% { transform: translateY(3px); } }
+.intro__skip {
+  position: absolute; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vh, 2rem); z-index: 2; padding: 0.5rem 0.9rem; border: 1px solid rgba(220, 233, 223, 0.35);
+  border-radius: 999px; background: rgba(15, 32, 22, 0.35); color: #DCE9DF; font-size: var(--fs-xs); font-weight: 650; letter-spacing: 0.03em;
+  transition: background var(--t-fast) var(--ease);
+}
+.intro__skip:hover { background: rgba(15, 32, 22, 0.6); }
+.intro__skip:focus-visible { outline: 3px solid #DCE9DF; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .intro__hint { animation: none; } }
+
+/* While the intro is up, colour the (reserved) scrollbar gutter to match instead of showing the page behind it. */
+html.intro-active { background: #173226; }

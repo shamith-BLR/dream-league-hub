@@ -17,6 +17,15 @@ npm run build    # rebuilds dist/ and the standalone index.html
 npm run preview  # serve the production build locally
 ```
 
+## Opening intro
+
+On load, a DLH football floats on a pitch-green screen. Click, tap, or press Enter: the ball drops, squashes and bounces three times with liquid splashes, then the liquid spreads from where it landed and reveals the homepage. Built with `framer-motion` and an SVG goo filter, so no extra packages.
+
+- Settings are in `src/config/intro.js`: `enabled`, `oncePerSession` (play once per tab session instead of every load), `liquid` (turn off the melting-edge filter for slow phones).
+- URL overrides: `?nointro` skips it, `?intro` forces it.
+- Skip intro button and Escape end it. Reduced-motion users get a simple fade. The page underneath is inert and scroll-locked while it plays.
+- Files: `src/components/intro/` (`Intro.jsx` timeline and liquid, `FootballBall.jsx` artwork, `IntroGate.jsx`) and `src/styles/intro.css`. Timing constants are at the top of `Intro.jsx`.
+
 ## Navigation and routes
 
 All destinations live in `src/config/routes.js` (`ROUTES`, `ACCOUNT_ROUTES`). Each has a `path` and a `status`: `live` or `soon`. Links to `soon` routes show a Coming soon toast instead of navigating. To launch a page, build it and flip its status to `live`. The full horizontal nav shows from 1280px; below that it becomes a hamburger menu (`NAV_BREAKPOINT`, keep it in sync with `styles/nav.css`).
