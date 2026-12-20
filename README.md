@@ -17,9 +17,13 @@ npm run build    # rebuilds dist/ and the standalone index.html
 npm run preview  # serve the production build locally
 ```
 
+## Look and feel
+
+The theme is a modern olive palette defined once in `src/styles/tokens.css` (`--olive-900` #2B3A0A, `--olive-700` #4D6B17, `--olive-500` #7A9F2A, `--olive-300` #B4D658, `--olive-100` #D9EC9A, plus derived tints). Wrap any section in `.on-dark` and text, lines and buttons flip for dark surfaces.
+
 ## Opening intro
 
-On load, a DLH football floats on a pitch-green screen. Click, tap, or press Enter: the ball drops, squashes and bounces three times with liquid splashes, then the liquid spreads from where it landed and reveals the homepage. Built with `framer-motion` and an SVG goo filter, so no extra packages.
+On load, a 3D DLH football (a WebGL2 shader, no libraries; flat SVG fallback) floats on an olive pitch and turns to face your cursor. Click, tap, or press Enter: the ball drops and bounces three times, spinning in 3D without ever changing size, with liquid splashes, then the liquid spreads from where it landed and reveals the homepage. Built with `framer-motion` and an SVG goo filter, so no extra packages.
 
 - Settings are in `src/config/intro.js`: `enabled`, `oncePerSession` (play once per tab session instead of every load), `liquid` (turn off the melting-edge filter for slow phones).
 - URL overrides: `?nointro` skips it, `?intro` forces it.

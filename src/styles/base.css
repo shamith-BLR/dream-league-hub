@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { scrollbar-gutter: stable; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+html { scrollbar-gutter: stable; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; background: var(--olive-950); }
 body {
   margin: 0;
   background: var(--c-bg);
@@ -25,14 +25,18 @@ a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 img, svg { display: block; max-width: 100%; }
 
+*::selection { background: var(--olive-300); color: var(--olive-950); }
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; border-radius: 4px; }
-.on-dark { --c-focus: var(--c-sage); }
 
 .container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
 .section { padding-block: var(--s-9); }
-.section--sage { background: var(--c-sage); }
-.section--grey { background: var(--c-grey); }
+.section--light { background: var(--c-bg); }
+.section--tint { background: linear-gradient(180deg, var(--olive-50), #E6F0C2); }
 .section__head { display: grid; gap: var(--s-3); max-width: 46rem; margin-bottom: var(--s-7); }
+.eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; font-size: var(--fs-xs); font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--olive-700); }
+.eyebrow::before { content: ''; width: 1.6rem; height: 2px; border-radius: 2px; background: var(--g-lime); }
+.on-dark .eyebrow { color: var(--olive-300); }
+.grad-text { background: linear-gradient(100deg, #D9EC9A 10%, #B4D658 50%, #7A9F2A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .section__intro { font-family: var(--f-text); font-size: var(--fs-md); color: var(--c-ink-soft); line-height: 1.5; }
 
 .visually-hidden {
@@ -41,7 +45,7 @@ img, svg { display: block; max-width: 100%; }
 }
 .skip-link {
   position: absolute; left: var(--s-4); top: -4rem; z-index: 200;
-  background: var(--c-green); color: #fff; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+  background: var(--olive-900); color: var(--olive-100); padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
 }
 .skip-link:focus { top: var(--s-4); }
 

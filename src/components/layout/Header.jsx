@@ -11,9 +11,9 @@ import { ease } from '../ui/motion.jsx';
 export function BrandMark() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="15" fill="#244B35" />
-      <path d="M16 8l7 5-2.7 8H11.700L9 13z" fill="#DCE9DF" />
-      <path d="M16 8V4M23 13l4-1.500M20.300 21l2.500 3.500M11.700 21l-2.500 3.500M9 13l-4-1.500" stroke="#DCE9DF" strokeWidth="1.500" strokeLinecap="round" fill="none" />
+      <circle cx="16" cy="16" r="15" fill="#B4D658" />
+      <path d="M16 8l7 5-2.7 8H11.700L9 13z" fill="#2B3A0A" />
+      <path d="M16 8V4M23 13l4-1.500M20.300 21l2.500 3.500M11.700 21l-2.500 3.500M9 13l-4-1.500" stroke="#2B3A0A" strokeWidth="1.500" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -63,7 +63,7 @@ export default function Header({ onSoon }) {
   );
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <header className="site-header on-dark" ref={headerRef}>
       <div className="container nav">
         <a className="brand" href="/" aria-label="Dream League Hub home" onClick={(e) => go(e, ROUTES[0])}>
           <BrandMark /><span>Dream League Hub</span>

@@ -11,9 +11,10 @@ export default function Compare() {
   const bar = (v) => ({ initial: false, animate: { width: inView ? `${v}%` : '0%' }, transition: { duration: 0.6, ease } });
 
   return (
-    <section className="section section--grey" aria-labelledby="compare-title">
+    <section className="section section--tint" aria-labelledby="compare-title">
       <div className="container compare">
         <div className="compare__copy">
+          <span className="eyebrow">Compare</span>
           <h2 id="compare-title">Side by side, without the spreadsheet</h2>
           <p className="section__intro">Player Comparison will show who wins on each attribute at a glance. Here is a preview with sample numbers.</p>
           <div className="seg-group seg-group--light" role="group" aria-label="Sample matchup">

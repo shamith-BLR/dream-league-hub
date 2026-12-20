@@ -3,7 +3,7 @@ import { ROUTES } from '../../config/routes.js';
 
 export default function Footer({ onSoon }) {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer on-dark">
       <div className="container footer__grid">
         <div className="footer__brand">
           <a className="brand" href="/" aria-label="Dream League Hub home" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><BrandMark /><span>Dream League Hub</span></a>

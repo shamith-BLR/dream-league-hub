@@ -5,11 +5,14 @@ import { INTERESTS } from '../../data/home.js';
 
 export function JoinBand({ onJoin }) {
   return (
-    <section className="section section--sage" aria-labelledby="join-title">
-      <div className="container join">
-        <h2 id="join-title">Learn alongside other managers</h2>
-        <p className="section__intro">Be first to know when the community opens. Pick the topics you care about and we will keep you posted.</p>
-        <Button size="lg" onClick={onJoin}>Join the community</Button>
+    <section className="join-band section--light" aria-labelledby="join-title">
+      <div className="container">
+        <div className="join-card on-dark">
+          <span className="eyebrow">Community</span>
+          <h2 id="join-title">Learn alongside other managers</h2>
+          <p className="section__intro">Be first to know when the community opens. Pick the topics you care about and we will keep you posted.</p>
+          <Button size="lg" onClick={onJoin}>Join the community</Button>
+        </div>
       </div>
     </section>
   );

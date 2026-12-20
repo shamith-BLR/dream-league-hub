@@ -1,20 +1,43 @@
 /* Design tokens: the single source of truth for colour, type, spacing, radius, shadow and motion. */
 :root {
-  /* Colour */
-  --c-bg: #F8FAF8;
-  --c-green: #244B35;
-  --c-green-deep: #1A3727;
-  --c-green-mid: #2C5C42;
-  --c-sage: #DCE9DF;
-  --c-ink: #252B27;
-  --c-ink-soft: #56615A;
-  --c-grey: #EEF1EE;
-  --c-surface: #FFFFFF;
-  --c-line: rgba(37, 43, 39, 0.14);
-  --c-line-strong: rgba(37, 43, 39, 0.3);
-  --c-focus: #244B35;
+  /* ---- Olive palette: the five brand colours, plus derived shades for text and tints ---- */
+  --olive-950: #182005;   /* derived: deepest surfaces and body text */
+  --olive-900: #2B3A0A;   /* brand */
+  --olive-700: #4D6B17;   /* brand */
+  --olive-500: #7A9F2A;   /* brand */
+  --olive-300: #B4D658;   /* brand */
+  --olive-100: #D9EC9A;   /* brand */
+  --olive-50:  #EEF5D3;   /* derived: light tint */
+  --olive-25:  #F7FAEA;   /* derived: page background */
 
-  /* Typography */
+  /* ---- Semantic colour (components use these, not the raw palette) ---- */
+  --c-bg: var(--olive-25);
+  --c-surface: #FFFFFF;
+  --c-ink: var(--olive-950);
+  --c-ink-soft: #4C5830;
+  --c-line: rgba(43, 58, 10, 0.13);
+  --c-line-strong: rgba(43, 58, 10, 0.3);
+  --c-focus: var(--olive-700);
+  --c-grey: var(--olive-50);
+  /* Legacy names kept so older rules keep working */
+  --c-green: var(--olive-700);
+  --c-green-deep: var(--olive-900);
+  --c-green-mid: var(--olive-500);
+  --c-sage: var(--olive-100);
+  --c-danger: #A33A2E;
+
+  /* ---- Gradients and glow ---- */
+  --g-lime: linear-gradient(135deg, #D9EC9A 0%, #B4D658 55%, #9CC13E 100%);
+  --g-olive: linear-gradient(135deg, #5C7F1C 0%, #4D6B17 45%, #2B3A0A 100%);
+  --g-dark: linear-gradient(160deg, #2B3A0A 0%, #182005 100%);
+  --glow: 0 12px 36px -10px rgba(180, 214, 88, 0.6);
+
+  /* ---- Buttons (flipped inside .on-dark) ---- */
+  --btn-bg: var(--g-olive);
+  --btn-fg: #FFFFFF;
+  --btn-shadow: 0 10px 24px -10px rgba(43, 58, 10, 0.7);
+
+  /* ---- Typography ---- */
   --f-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --f-text: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   --fs-xs: 0.8125rem;
@@ -25,7 +48,7 @@
   --fs-xl: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
   --fs-2xl: clamp(3rem, 1.4rem + 6vw, 6.5rem);
 
-  /* Spacing (4px base) */
+  /* ---- Spacing (4px base) ---- */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
@@ -36,20 +59,38 @@
   --s-8: 4rem;
   --s-9: clamp(4rem, 3rem + 5vw, 7rem);
 
-  /* Shape and depth */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --sh-1: 0 1px 2px rgba(37, 43, 39, 0.06);
-  --sh-2: 0 10px 28px -12px rgba(37, 43, 39, 0.22);
-  --sh-3: 0 24px 60px -20px rgba(37, 43, 39, 0.4);
+  /* ---- Shape and depth ---- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --sh-1: 0 1px 2px rgba(24, 32, 5, 0.06);
+  --sh-2: 0 14px 34px -14px rgba(24, 32, 5, 0.3);
+  --sh-3: 0 30px 70px -24px rgba(24, 32, 5, 0.55);
 
-  /* Motion */
+  /* ---- Motion ---- */
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   --t-fast: 140ms;
   --t-med: 260ms;
 
-  /* Layout */
+  /* ---- Layout ---- */
   --container: 1200px;
   --gutter: clamp(1rem, 4vw, 2rem);
+  --header-h: 4.25rem;
+}
+
+/* Anything with .on-dark sits on a dark olive surface: text, lines and buttons flip automatically. */
+.on-dark {
+  --c-bg: var(--olive-950);
+  --c-surface: rgba(255, 255, 255, 0.06);
+  --c-ink: #F4F9DE;
+  --c-ink-soft: #C2D58C;
+  --c-line: rgba(217, 236, 154, 0.16);
+  --c-line-strong: rgba(217, 236, 154, 0.38);
+  --c-focus: var(--olive-300);
+  --c-grey: rgba(217, 236, 154, 0.1);
+  --btn-bg: var(--g-lime);
+  --btn-fg: var(--olive-950);
+  --btn-shadow: var(--glow);
+  color: var(--c-ink);
 }

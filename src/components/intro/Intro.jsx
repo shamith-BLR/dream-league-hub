@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { animate, motion, motionValue, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import FootballBall from './FootballBall.jsx';
+import { animate, motion, motionValue, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import Ball3D from './Ball3D.jsx';
 import { lockScroll } from '../../utils/scrollLock.js';
 import { INTRO } from '../../config/intro.js';
 
 /*
- * Opening sequence:  idle (ball floats)  ->  drop (3 bounces + liquid splashes)  ->  open (liquid spreads and reveals the page)
+ * Opening sequence:  idle (ball floats)  ->  drop (3 bounces + liquid splashes; the ball only jumps and spins, it never changes shape)  ->  open (liquid spreads and reveals the page)
  *
  * The "liquid" is an SVG goo filter (blur + alpha contrast) applied to circles, so nearby circles melt together.
  * The reveal is an SVG mask: the dark intro screen has liquid-shaped holes that grow until the page shows through.
@@ -45,11 +45,14 @@ export default function Intro({ onDone }) {
   geo.current = { ...dims, size, D };
 
   const y = useMotionValue(0);
-  const sx = useMotionValue(1);
-  const sy = useMotionValue(1);
-  const rot = useMotionValue(0);
+  const yaw = useMotionValue(0);     // degrees, spin about the vertical axis
+  const pitch = useMotionValue(0);   // degrees, forward/back tumble
+  const roll = useMotionValue(0);
+  const lookRawX = useMotionValue(0);
+  const lookRawY = useMotionValue(0);
+  const lookX = useSpring(lookRawX, { stiffness: 70, damping: 16, mass: 0.6 });  // ball turns to face the cursor
+  const lookY = useSpring(lookRawY, { stiffness: 70, damping: 16, mass: 0.6 });
   const ballOpacity = useMotionValue(1);
-  const ballScale = useMotionValue(1);
   const fade = useMotionValue(1);
   const spread = useMotionValue(0);
   const radii = useRef(null);
@@ -75,12 +78,19 @@ export default function Intro({ onDone }) {
     window.scrollTo(0, 0);
     document.documentElement.classList.add('intro-active');
     const onResize = () => { if (phaseRef.current === 'idle') setDims(measure()); };
+    const onMove = (e) => {
+      if (phaseRef.current !== 'idle') return;
+      lookRawX.set((e.clientX / window.innerWidth - 0.5) * 2 * 24);
+      lookRawY.set((e.clientY / window.innerHeight - 0.5) * 2 * 14);
+    };
     window.addEventListener('resize', onResize);
+    window.addEventListener('pointermove', onMove);
     return () => {
       mounted.current = false;
       unlock();
       document.documentElement.classList.remove('intro-active');
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onMove);
       timers.current.forEach(clearTimeout);
       controls.current.forEach((c) => c.stop?.());
     };
@@ -92,10 +102,11 @@ export default function Intro({ onDone }) {
     if (reduce) return undefined;
     idle.current = [
       animate(y, [0, -12, 0], { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }),
-      animate(rot, [-3, 3, -3], { duration: 4.4, repeat: Infinity, ease: 'easeInOut' }),
+      animate(yaw, [-16, 16, -16], { duration: 6, repeat: Infinity, ease: 'easeInOut' }),
+      animate(pitch, [-5, 5, -5], { duration: 7.5, repeat: Infinity, ease: 'easeInOut' }),
     ];
     return () => idle.current.forEach((c) => c.stop());
-  }, [reduce, y, rot]);
+  }, [reduce, y, yaw, pitch]);
 
   const addSplash = (k) => {
     const { w, h } = geo.current;
@@ -123,9 +134,11 @@ export default function Intro({ onDone }) {
     const { D: d } = geo.current;
     const opts = { duration: DROP_SECONDS, times: DROP_TIMES };
     const drop = track(animate(y, [null, d, d * 0.54, d, d * 0.84, d, d * 0.95, d], { ...opts, ease: DROP_EASE }));
-    track(animate(sy, [1, 0.78, 1.05, 0.86, 1.03, 0.93, 1.01, 0.96], { ...opts, ease: 'easeOut' }));
-    track(animate(sx, [1, 1.16, 0.97, 1.1, 0.99, 1.05, 1, 1.03], { ...opts, ease: 'easeOut' }));
-    track(animate(rot, [null, 360], { duration: DROP_SECONDS * 0.95, ease: 'easeOut' }));
+    // The ball keeps its exact size: it only moves vertically and spins in 3D, landing with DLH facing front (720 and 360 degrees are whole turns).
+    track(animate(yaw, [null, 720], { duration: DROP_SECONDS * 0.97, ease: 'easeOut' }));
+    track(animate(pitch, [null, 360], { duration: DROP_SECONDS * 0.97, ease: 'easeOut' }));
+    track(animate(lookRawX, 0, { duration: 0.2 }));
+    track(animate(lookRawY, 0, { duration: 0.2 }));
     IMPACTS.forEach((t, k) => later(() => mounted.current && addSplash(k), t * DROP_SECONDS * 1000 - 20));
     await drop;
     if (!mounted.current || leaving.current) return;
@@ -137,7 +150,6 @@ export default function Intro({ onDone }) {
     const cx = w / 2; const cy = h - FLOOR_GAP - sz / 2;
     const R = Math.hypot(Math.max(cx, w - cx), cy) + 160;
     track(animate(ballOpacity, 0, { duration: 0.5, ease: 'easeIn' }));
-    track(animate(ballScale, 1.3, { duration: 0.6, ease: 'easeOut' }));
     const ease = [0.65, 0, 0.35, 1];
     const all = [track(animate(radii.current[0], R, { duration: 1.5, ease })), track(animate(spread, 1, { duration: 1.4, ease }))];
     BLOBS.forEach(([, , reach, delay], i) => all.push(track(animate(radii.current[i + 1], R * reach, { duration: 1.5 - delay, delay, ease }))));
@@ -180,8 +192,8 @@ export default function Intro({ onDone }) {
             <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" />
             <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
           </filter>
-          <radialGradient id="dlh-bg" cx="50%" cy="46%" r="75%"><stop offset="0" stopColor="#2F6046" /><stop offset="1" stopColor="#173226" /></radialGradient>
-          <pattern id="dlh-stripes" width="140" height="10" patternUnits="userSpaceOnUse"><rect width="70" height="10" fill="#fff" opacity="0.035" /></pattern>
+          <radialGradient id="dlh-bg" cx="50%" cy="46%" r="78%"><stop offset="0" stopColor="#4D6B17" /><stop offset="0.55" stopColor="#2B3A0A" /><stop offset="1" stopColor="#182005" /></radialGradient>
+          <pattern id="dlh-stripes" width="140" height="10" patternUnits="userSpaceOnUse"><rect width="70" height="10" fill="#D9EC9A" opacity="0.045" /></pattern>
           <mask id="dlh-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h}>
             <rect width={w} height={h} fill="#fff" />
             <g filter={INTRO.liquid ? 'url(#dlh-goo)' : undefined} fill="#000">
@@ -194,15 +206,15 @@ export default function Intro({ onDone }) {
         <g mask="url(#dlh-reveal)">
           <rect width={w} height={h} fill="url(#dlh-bg)" />
           <rect width={w} height={h} fill="url(#dlh-stripes)" />
-          <g fill="none" stroke="#DCE9DF" strokeOpacity="0.1" strokeWidth="2">
+          <g fill="none" stroke="#D9EC9A" strokeOpacity="0.14" strokeWidth="2">
             <circle cx={w / 2} cy={h / 2} r={Math.min(w, h) * 0.32} />
             <line x1="0" y1={h / 2} x2={w} y2={h / 2} />
           </g>
         </g>
 
         <motion.g initial={false} animate={{ opacity: phase === 'open' ? 0 : 1 }} transition={{ duration: 0.4 }}>
-          <motion.ellipse cx={w / 2} cy={h - FLOOR_GAP + 2} rx={size * 0.5} ry={size * 0.07} fill="#0B1A12" style={{ scaleX: shadowScale, opacity: shadowOpacity, transformBox: 'fill-box', transformOrigin: 'center' }} />
-          <g filter={INTRO.liquid ? 'url(#dlh-goo-sm)' : undefined} fill="#DCE9DF">
+          <motion.ellipse cx={w / 2} cy={h - FLOOR_GAP + 2} rx={size * 0.5} ry={size * 0.07} fill="#0A1002" style={{ scaleX: shadowScale, opacity: shadowOpacity, transformBox: 'fill-box', transformOrigin: 'center' }} />
+          <g filter={INTRO.liquid ? 'url(#dlh-goo-sm)' : undefined} fill="#B4D658">
             {hits > 0 && <motion.ellipse cx={w / 2} cy={h - FLOOR_GAP + 2} initial={{ rx: 0, ry: 0 }} animate={{ rx: 26 + hits * 38, ry: 5 + hits * 2.600 }} transition={{ type: 'spring', stiffness: 160, damping: 14 }} />}
             {splashes.map((d) => (
               <motion.circle key={d.id} initial={{ cx: d.cx[0], cy: d.cy[0], r: 0 }} animate={{ cx: d.cx, cy: d.cy, r: d.r }} transition={{ duration: d.T, ease: 'linear', times: d.cx.map((_, j) => j / (d.cx.length - 1)) }} />
@@ -214,12 +226,10 @@ export default function Intro({ onDone }) {
       <motion.p className="intro__brand" animate={{ opacity: phase === 'idle' ? 1 : 0 }} transition={{ duration: 0.3 }}>Dream League Hub</motion.p>
 
       <div className="intro__stage">
-        <motion.div style={{ y, scaleX: sx, scaleY: sy, opacity: ballOpacity, transformOrigin: '50% 100%' }}>
-          <motion.div style={{ rotate: rot, scale: ballScale }}>
-            <button ref={btnRef} type="button" className="intro__ball" style={{ width: size, height: size }} onClick={enter} aria-label="Enter Dream League Hub. Activate the ball to kick off.">
-              <FootballBall />
-            </button>
-          </motion.div>
+        <motion.div style={{ y, opacity: ballOpacity }}>
+          <button ref={btnRef} type="button" className="intro__ball" style={{ width: size, height: size }} onClick={enter} aria-label="Enter Dream League Hub. Activate the ball to kick off.">
+            <Ball3D yaw={yaw} pitch={pitch} roll={roll} lookX={lookX} lookY={lookY} />
+          </button>
         </motion.div>
       </div>
 

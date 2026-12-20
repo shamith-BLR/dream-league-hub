@@ -9,10 +9,11 @@ export default function Hero({ onJoin }) {
   const formation = FORMATIONS[key];
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className="hero on-dark" aria-labelledby="hero-title">
       <div className="container hero__grid">
         <div className="hero__copy">
-          <h1 id="hero-title">Know every player. Build every tactic.</h1>
+          <span className="pill hero__badge">Independent Dream League Soccer hub</span>
+          <h1 id="hero-title">Know every player. <span className="grad-text">Build every tactic.</span></h1>
           <p className="hero__lede">Your Ultimate Dream League Soccer Knowledge &amp; Community Platform.</p>
           <p className="hero__sub">Independent guides, player data and a community of managers, all in one place.</p>
           <div className="hero__actions">
@@ -21,7 +22,7 @@ export default function Hero({ onJoin }) {
           </div>
         </div>
 
-        <figure className="pitch on-dark">
+        <figure className="pitch">
           <figcaption className="pitch__title">Pick a formation and watch the squad reshape.</figcaption>
           <svg viewBox="0 0 400 520" className="pitch__svg" role="img" aria-label={`${key} formation shown on a pitch`}>
             <g className="pitch__lines" fill="none">
